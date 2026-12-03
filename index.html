@@ -1,0 +1,254 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>选题领航 topic-pilot · MVP v1.4</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="inner">
+    <button class="brand as-link" id="brand-home" title="回到首页"><span class="dot"></span>选题领航 <small>topic-pilot</small></button>
+    <span class="spacer"></span>
+    <span class="badge gray">MVP · 可上传真实文献</span>
+    <button class="linklike" id="link-about">原型说明</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ==================== 首页 ==================== -->
+  <section id="page-home">
+    <div class="wrap">
+      <div class="hero">
+        <h1>从一批文献里，找出还没人做的那一格</h1>
+        <p class="lead">给它一个研究方向和一批自己收集的文献，它把文献排成矩阵，指出矩阵里的空白，再把空白翻成能做的题目。每条结论都注明是从哪几篇推出来的。</p>
+        <div class="actions">
+          <button class="btn primary" id="btn-sample">看一份完整样例</button>
+          <button class="btn" id="btn-own">用我的文献试一次</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2>样例结果</h2>
+          <span class="hint">19 篇有效文献 · 6 条缺口 · 12 个选题 · 无需配置</span>
+        </div>
+        <div class="card preview">
+          <div class="row">
+            <button class="gcard as-link" data-open="sample">
+              <span class="badge type">数据缺口</span> <span class="badge ok">置信度 高</span>
+              <p class="claim">机器人渗透率的测度集中在省级或行业面板，没有一篇给出企业级证据。</p>
+            </button>
+            <button class="gcard as-link" data-open="sample">
+              <span class="badge type">结论冲突</span> <span class="badge">置信度 中</span>
+              <p class="claim">机器人与就业的关系出现方向相反的结论，且没有一篇解释分歧来源。</p>
+            </button>
+            <button class="gcard as-link" data-open="sample">
+              <span class="badge type">时效缺口</span> <span class="badge ok">置信度 高</span>
+              <p class="claim">多数实证的数据截至 2021–2022 年，生成式 AI 商用之后的窗口没有被覆盖。</p>
+            </button>
+          </div>
+          <div class="preview-foot">
+            <button class="btn sm" id="preview-open">查看完整样例（含依据与矩阵）</button>
+            <span class="muted">样例里还带了 1 篇解析失败的文献，用来看失败长什么样。</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 表单区 -->
+      <div class="section hidden" id="form-area">
+        <div class="section-head"><h2>配置并开始</h2><span class="hint">会真实调用接口，「测试连接」也会产生少量费用</span></div>
+
+        <div class="card form-grid">
+          <div class="field">
+            <label>模型服务</label>
+            <select id="provider">
+              <option value="deepseek">DeepSeek（推荐，便宜）</option>
+              <option value="openrouter">OpenRouter（浏览器直连友好）</option>
+              <option value="openai">OpenAI</option>
+              <option value="custom">自定义（OpenAI 兼容）</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>API Key　<span class="muted">只存在本机浏览器，不上传</span></label>
+            <div class="control">
+              <input type="password" id="apiKey" placeholder="sk-...">
+              <button class="btn" id="btn-key-eye" title="显示/隐藏" style="min-width:64px">显示</button>
+              <button class="btn" id="btn-test" style="white-space:nowrap">测试连接</button>
+            </div>
+            <div class="hintline"><button class="linklike sm" id="btn-key-help">没有 Key？看怎么申请</button></div>
+            <div class="notice" id="test-status" style="margin-top:10px"></div>
+          </div>
+
+          <details class="advanced" id="advanced">
+            <summary>高级设置：接口地址与模型名（一般不用改）</summary>
+            <div class="field" style="margin-top:12px">
+              <label>接口地址（base URL）</label>
+              <input type="text" id="baseUrl" value="https://api.deepseek.com/v1" placeholder="https://.../v1">
+            </div>
+            <div class="field" style="margin-top:12px">
+              <label>模型名</label>
+              <input type="text" id="model" value="deepseek-chat" placeholder="deepseek-chat">
+            </div>
+          </details>
+
+          <div class="field">
+            <label>研究方向</label>
+            <textarea id="direction" maxlength="400" placeholder="例如：人工智能对就业与劳动力市场的影响"></textarea>
+            <div class="counter" id="char-count">0 / 200</div>
+            <div class="chips">
+              <span class="chips-label">示例，点一下填入：</span>
+              <button class="chip" data-dir="人工智能对就业与劳动力市场的影响">人工智能对就业的影响</button>
+              <button class="chip" data-dir="生成式人工智能对知识型岗位的冲击">生成式 AI 与知识型岗位</button>
+              <button class="chip" data-dir="工业机器人应用与企业技能结构">工业机器人与技能结构</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>文献（1–60 篇，只接受 PDF）</label>
+            <div class="dropzone" id="dropzone" role="button" tabindex="0">
+              <div class="big">把 PDF 拖到这里，或点击选择</div>
+              <div class="small">在本机解析文字层，原文不上传；只把单篇文本片段发给模型</div>
+            </div>
+            <input type="file" id="file-input" accept="application/pdf,.pdf" multiple class="hidden">
+            <div class="filelist" id="filelist"></div>
+            <div class="muted" id="file-count" style="font-size:13px;margin-top:8px"></div>
+          </div>
+
+          <div class="estimate">
+            <span>文献 <b id="est-count">0 篇</b></span>
+            <span>输入约 <b id="est-token">—</b> token</span>
+            <span>预估费用 <b id="est-cost">—</b></span>
+            <span>预估耗时 <b id="est-time">—</b></span>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <span class="tip" id="start-tip">先完成接口配置并测试连接</span>
+          <button class="btn primary" id="btn-start" disabled>开始分析</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 运行 ==================== -->
+  <section id="page-run" class="hidden">
+    <div class="wrap run">
+      <div class="run-head">
+        <div>
+          <h2 id="run-title">正在分析</h2>
+          <p class="muted" id="run-dir" style="margin-top:6px"></p>
+        </div>
+        <button class="btn sm" id="btn-cancel">中止分析</button>
+      </div>
+
+      <div class="progressbar"><i id="bar"></i></div>
+      <div class="runmeta">
+        <span>进度 <b id="run-done">0</b> / <b id="run-total">0</b> 篇</span>
+        <span>剩余 <b id="run-left">—</b></span>
+        <span>已用 token <b id="run-token">0</b></span>
+        <span>当前阶段 <b id="run-phase">解析与逐篇抽取</b></span>
+      </div>
+
+      <div class="card matrix-skel">
+        <table class="matrix">
+          <thead>
+            <tr><th>文献</th><th>研究对象</th><th>数据</th><th>方法</th><th>主要结论</th><th>自陈局限</th></tr>
+          </thead>
+          <tbody id="run-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 结果 ==================== -->
+  <section id="page-result" class="hidden">
+    <div class="wrap result">
+
+      <div class="summary">
+        <div>
+          <div class="dir" id="sum-dir">—</div>
+          <div class="meta" id="sum-meta">—</div>
+        </div>
+        <div class="actions">
+          <button class="btn sm" id="btn-copy">复制全文</button>
+          <button class="btn sm" id="btn-print">打印 / 存为 PDF</button>
+          <button class="btn sm primary" id="btn-export">导出 Markdown</button>
+          <button class="btn sm" id="btn-restart">重新开始</button>
+        </div>
+      </div>
+
+      <div class="notice ok hidden" id="sample-banner" style="margin-top:14px">这是内置样例。你看到的缺口与选题由预置数据提供，用于展示完整形态。</div>
+      <div class="notice warn hidden" id="demo-banner" style="margin-top:14px">原型演示：你没有真实解析文献，矩阵中的字段是示例内容，但文件清单是你的。</div>
+      <div class="notice warn hidden" id="small-banner" style="margin-top:14px">样本过小：有效文献少于 8 篇，缺口推断的可靠性明显下降，结论仅供方向参考。</div>
+
+      <div class="layer">
+        <div class="layer-head">
+          <h3>一、研究缺口</h3>
+          <span class="hint">点标题展开依据与选题；点文献编号跳到矩阵；每条可单独复制</span>
+          <span class="spacer"></span>
+          <button class="btn sm" id="btn-toggle-matrix">展开文献矩阵</button>
+        </div>
+        <div id="gaps-list"></div>
+      </div>
+
+      <div class="layer hidden" id="layer-matrix">
+        <div class="layer-head">
+          <h3>二、文献矩阵</h3>
+          <span class="hint">单元格可直接编辑，改完点底部重算</span>
+        </div>
+        <div class="matrix-wrap">
+          <table class="matrix">
+            <thead>
+              <tr><th>编号</th><th>文献</th><th>研究对象</th><th>数据</th><th>方法</th><th>主要结论</th><th>自陈局限</th></tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+        <div class="toolbar">
+          <span class="tip" id="recalc-tip">矩阵未修改</span>
+          <button class="btn sm" id="btn-undo" disabled>撤销上一次重算</button>
+          <button class="btn sm primary" id="btn-recalc" disabled>重算缺口与选题</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 失败 ==================== -->
+  <section id="page-failed" class="hidden">
+    <div class="wrap failed">
+      <h2 id="fail-title">分析没有跑完</h2>
+      <p class="muted" id="fail-summary" style="margin-top:8px"></p>
+      <div class="fail-actions">
+        <button class="btn primary" id="btn-retry-all">重试</button>
+        <button class="btn" id="btn-back-config">回到配置页</button>
+      </div>
+      <div class="fail-list" id="fail-list"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="inner">
+    <span>选题领航 topic-pilot · MVP v1.4</span>
+    <span>依据 04-PRD v0.4 开发</span>
+    <span class="spacer"></span>
+    <span>PDF 不出本机 · 自带 Key</span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+<div id="modal"><div class="modal-box" id="modal-box"></div></div>
+<div id="recalc"><div class="box"><div class="spinner"></div><div id="recalc-text">正在重算…</div></div></div>
+
+<script src="prompts.js"></script>
+<script src="sample-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
